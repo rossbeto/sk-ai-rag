@@ -1,0 +1,15 @@
+# Changes here will be overwritten by Copier; never edit this file by hand (use `sk update`).
+_commit: 9c4d2d9
+_src_path: /home/administrator/Documents/code/prj_skeleton
+ai_provider: anthropic
+author: the sk-ai-rag authors
+description: 'sk-ai-rag: generated from the skeletons catalog'
+embeddings: voyage
+licence: MIT
+package_name: sk_ai_rag
+port_base: 12100
+project_name: sk-ai-rag
+project_slug: sk-ai-rag
+python_version: '3.14'
+template: ai-rag
+

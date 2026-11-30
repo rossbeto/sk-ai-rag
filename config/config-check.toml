@@ -1,0 +1,28 @@
+# Rules for `make config-check` (scripts/config_check.py; masterplan §5.3).
+[layout]
+format = "dotenv"
+deployed = ["ci", "stg", "prod"]
+
+[layout.files]
+local = "config/local.env"
+ci = "config/ci.env"
+stg = "config/stg.env"
+prod = "config/prod.env"
+
+[invariants.deployed]
+DEBUG = "false"
+LOG_FORMAT = "json"
+PUBLIC_BASE_URL = "re:https://.+"
+DB_PASSWORD = "re:secretsmanager:.+"
+DB_HOST = "set"
+LLM_MODEL = "set"
+
+[invariants.prod]
+LOG_LEVEL = "re:(INFO|WARNING|ERROR)"
+DOCS_ENABLED = "false"
+LLM_MODE = "live"
+EMBEDDINGS = "not:hash"
+
+[forbidden]
+deployed = ["localhost", "127.0.0.1"]
+

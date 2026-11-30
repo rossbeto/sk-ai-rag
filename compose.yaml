@@ -1,0 +1,52 @@
+# Local stack (APP_ENV=local: recorded model responses, hashing embedder), bound to 127.0.0.1 only.
+# APP_PORT / DB_PORT_HOST set to an empty value give ephemeral host ports (used by `make smoke`).
+name: sk-ai-rag
+
+x-app: &app
+  image: ${IMAGE:-sk-ai-rag:local}
+  environment:
+    APP_ENV: local
+    LOG_FORMAT: json
+    DB_HOST: db
+    DB_PORT: "5432"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 512m
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: sk_ai_rag
+      POSTGRES_USER: sk_ai_rag
+      # Local only, bound to 127.0.0.1: no password to keep out of the repository.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:${DB_PORT_HOST-12132}:5432"]
+    volumes: [db-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sk_ai_rag -d sk_ai_rag"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+
+  api:
+    <<: *app
+    build:
+      context: .
+      args: {VERSION: "${VERSION:-dev}"}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:${APP_PORT-12100}:8000"]
+
+volumes:
+  db-data:
